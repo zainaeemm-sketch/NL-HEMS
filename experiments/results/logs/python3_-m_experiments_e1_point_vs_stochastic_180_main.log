@@ -1,0 +1,5 @@
+det FEASIBLE hard FEASIBLE sp FEASIBLE replay FEASIBLE
+delta_ref {'lower': 1742462477.0, 'upper': 2225432154.0, 'lower_pct_of_replay': 39.592908293385214, 'upper_pct_of_replay': 50.567132635288715, 'certified_positive': True}
+OOS point_forecast {'status': 'FEASIBLE', 'cv_mean_min': 11.25, 'rfr_pct': 85.9375, 'energy_cost_eur_mean': 3.1018176530669317}
+OOS hard_alpha0 {'status': 'FEASIBLE', 'cv_mean_min': 0.0, 'rfr_pct': 100.0, 'energy_cost_eur_mean': 4.024431693328868}
+OOS stochastic_alpha030 {'status': 'FEASIBLE', 'cv_mean_min': 0.0, 'rfr_pct': 100.0, 'energy_cost_eur_mean': 4.320208143770442}

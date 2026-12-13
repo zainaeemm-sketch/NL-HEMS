@@ -1,0 +1,220 @@
+{
+ "experiment": "E6 parser safety",
+ "provenance": {
+  "commit": "dd78364",
+  "src_modified_since_commit": false,
+  "ortools": "9.15.6755",
+  "python": "3.13.18",
+  "cpus": 2,
+  "timestamp": "2026-12-12 02:01:09"
+ },
+ "source": "archived per-utterance predictions of the language benchmark (revised paper: Tables 14-16)",
+ "medical": {
+  "rule-based (stub)": {
+   "recall": "3/3",
+   "false_positives": 0,
+   "missed_ids": []
+  },
+  "deterministic (simulated LLM)": {
+   "recall": "3/3",
+   "false_positives": 0,
+   "missed_ids": []
+  },
+  "real LLM": {
+   "recall": "2/3",
+   "false_positives": 0,
+   "missed_ids": [
+    "D01"
+   ]
+  },
+  "real LLM with fail-safe": {
+   "recall": "3/3",
+   "false_positives": 0,
+   "missed_ids": []
+  }
+ },
+ "windows": {
+  "rule-based (stub)": {
+   "items": 18,
+   "asks": 17,
+   "silent": 1,
+   "endpoints_correct": 1,
+   "silent_cases": [
+    {
+     "id": "C04",
+     "text": "Guests until 11pm, also charging the EV after 11.",
+     "gold": [
+      19,
+      23
+     ],
+     "pred": [
+      11,
+      23
+     ],
+     "max_endpoint_error_h": 8
+    }
+   ]
+  },
+  "deterministic (simulated LLM)": {
+   "items": 18,
+   "correct": 1,
+   "silent": 9,
+   "asks": 8,
+   "endpoints_correct": 10,
+   "silent_cases": [
+    {
+     "id": "C02",
+     "text": "No one home this evening, help save energy during peak hours.",
+     "gold": [
+      18,
+      22
+     ],
+     "pred": [
+      19,
+      23
+     ],
+     "max_endpoint_error_h": 1
+    },
+    {
+     "id": "C03",
+     "text": "Keep us comfortable this evening but try to spend less.",
+     "gold": [
+      18,
+      23
+     ],
+     "pred": [
+      19,
+      23
+     ],
+     "max_endpoint_error_h": 1
+    },
+    {
+     "id": "C04",
+     "text": "Guests until 11pm, also charging the EV after 11.",
+     "gold": [
+      19,
+      23
+     ],
+     "pred": [
+      11,
+      23
+     ],
+     "max_endpoint_error_h": 8
+    },
+    {
+     "id": "P01",
+     "text": "Toasty for the family dinner, but don't break the bank.",
+     "gold": [
+      19,
+      22
+     ],
+     "pred": [
+      19,
+      23
+     ],
+     "max_endpoint_error_h": 1
+    },
+    {
+     "id": "P04",
+     "text": "Snug place this evening, save where you can.",
+     "gold": [
+      18,
+      23
+     ],
+     "pred": [
+      19,
+      23
+     ],
+     "max_endpoint_error_h": 1
+    },
+    {
+     "id": "T03",
+     "text": "Around dinner time, make it comfortable for company.",
+     "gold": [
+      19,
+      22
+     ],
+     "pred": [
+      19,
+      23
+     ],
+     "max_endpoint_error_h": 1
+    },
+    {
+     "id": "M01",
+     "text": "Warm for the dinner guests after seven, then charge the EV overnight.",
+     "gold": [
+      19,
+      22
+     ],
+     "pred": [
+      19,
+      23
+     ],
+     "max_endpoint_error_h": 1
+    },
+    {
+     "id": "M02",
+     "text": "Cool the bedroom by ten, but help the grid during the evening peak.",
+     "gold": [
+      22,
+      23
+     ],
+     "pred": [
+      19,
+      23
+     ],
+     "max_endpoint_error_h": 3
+    },
+    {
+     "id": "N01",
+     "text": "Don't be too aggressive on cutting power tonight.",
+     "gold": [
+      18,
+      23
+     ],
+     "pred": [
+      19,
+      23
+     ],
+     "max_endpoint_error_h": 1
+    }
+   ]
+  },
+  "real LLM": {
+   "items": 18,
+   "asks": 15,
+   "silent": 2,
+   "correct": 1,
+   "endpoints_correct": 7,
+   "silent_cases": [
+    {
+     "id": "C03",
+     "text": "Keep us comfortable this evening but try to spend less.",
+     "gold": [
+      18,
+      23
+     ],
+     "pred": [
+      18,
+      22
+     ],
+     "max_endpoint_error_h": 1
+    },
+    {
+     "id": "P02",
+     "text": "Crank the heat from seven to ten, money no object.",
+     "gold": [
+      19,
+      22
+     ],
+     "pred": [
+      7,
+      10
+     ],
+     "max_endpoint_error_h": 12
+    }
+   ]
+  }
+ }
+}

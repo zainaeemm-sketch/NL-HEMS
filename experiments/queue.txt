@@ -1,0 +1,10 @@
+python3 -m experiments.e1_point_vs_stochastic 180 main
+python3 -m experiments.e2_budgets 1.0 16 180 panel_a_n16
+python3 -m experiments.e2_budgets 0.1 16 180 panel_b_n16
+python3 -m experiments.e2_budgets 0.1 32 180 panel_b_n32
+python3 -m experiments.e2_budgets 1.0 16 180 panel_a_spike3 3.0
+python3 -m experiments.e3_multiday 120 D0 D1 D2 D3 D4
+python3 -m experiments.e4_policy_comparison
+python3 -m experiments.e5_replanning 12
+python3 -m experiments.e6_parser_safety
+python3 -m experiments.paper_statistics

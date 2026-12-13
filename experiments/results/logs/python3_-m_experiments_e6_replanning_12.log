@@ -1,0 +1,13 @@
+0 {'open_loop': (60, 4.635), 'replanning': (0, 4.108)}
+1 {'open_loop': (0, 4.89), 'replanning': (0, 4.627)}
+2 {'open_loop': (0, 5.492), 'replanning': (0, 3.946)}
+3 {'open_loop': (0, 4.477), 'replanning': (0, 3.236)}
+4 {'open_loop': (0, 4.676), 'replanning': (0, 3.875)}
+5 {'open_loop': (0, 5.258), 'replanning': (0, 5.009)}
+6 {'open_loop': (0, 4.784), 'replanning': (0, 3.534)}
+7 {'open_loop': (0, 5.511), 'replanning': (0, 4.876)}
+8 {'open_loop': (0, 4.587), 'replanning': (0, 4.025)}
+9 {'open_loop': (0, 4.882), 'replanning': (0, 3.561)}
+10 {'open_loop': (0, 5.965), 'replanning': (0, 4.679)}
+11 {'open_loop': (0, 4.989), 'replanning': (0, 4.314)}
+{'open_loop': {'mean_viol_min': 5.0, 'days_without_violation': 11, 'mean_energy_cost_eur': 5.012214341243431}, 'replanning': {'mean_viol_min': 0.0, 'days_without_violation': 12, 'mean_energy_cost_eur': 4.1492125243861935}}

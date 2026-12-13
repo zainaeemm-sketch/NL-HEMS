@@ -1,0 +1,5 @@
+dip 10 K(alpha_z) 8
+K=0 FEASIBLE 2607356432.0 gap 14.3 train_cv 0.0 oos_cv 2.8125 oos_rfr 95.3125 oos_eur 5.279117167019359
+K=4 FEASIBLE 2620331544.0 gap 22.0 train_cv 7.5 oos_cv 3.75 oos_rfr 95.3125 oos_eur 5.005589339592895
+K=8 FEASIBLE 2505298666.0 gap 19.1 train_cv 24.375 oos_cv 19.6875 oos_rfr 82.8125 oos_eur 3.6619685271063793
+weights only (no constraint) FEASIBLE 2578959347.0 gap 23.7 train_cv 41.25 oos_cv 30.9375 oos_rfr 73.4375 oos_eur 3.161783783158537

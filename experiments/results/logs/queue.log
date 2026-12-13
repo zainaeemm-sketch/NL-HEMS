@@ -1,0 +1,15 @@
+2026-12-11 23:00:32 START python3 -m experiments.e1_point_vs_stochastic 180 main
+2026-12-11 23:07:24 START python3 -m experiments.e1_point_vs_stochastic 180 main
+2026-12-11 23:19:59 END(0) python3 -m experiments.e1_point_vs_stochastic 180 main
+2026-12-11 23:19:59 START python3 -m experiments.e2_budgets 1.0 16 180 panel_a_n16
+2026-12-11 23:36:16 END(0) python3 -m experiments.e2_budgets 1.0 16 180 panel_a_n16
+2026-12-11 23:36:16 START python3 -m experiments.e2_budgets 0.1 16 180 panel_b_n16
+2026-12-11 23:53:06 END(0) python3 -m experiments.e2_budgets 0.1 16 180 panel_b_n16
+2026-12-11 23:53:06 START python3 -m experiments.e2_budgets 0.1 32 180 panel_b_n32
+2026-12-12 00:09:57 END(0) python3 -m experiments.e2_budgets 0.1 32 180 panel_b_n32
+2026-12-12 00:09:57 START python3 -m experiments.e2_budgets 1.0 16 180 panel_a_spike3 3.0
+2026-12-12 00:26:49 END(0) python3 -m experiments.e2_budgets 1.0 16 180 panel_a_spike3 3.0
+2026-12-12 00:26:49 START python3 -m experiments.e4_multiday 120 D0 D1 D2 D3 D4
+2026-12-12 01:25:24 END(0) python3 -m experiments.e4_multiday 120 D0 D1 D2 D3 D4
+2026-12-12 01:25:24 START python3 -m experiments.e6_replanning 12
+2026-12-12 01:55:52 END(0) python3 -m experiments.e6_replanning 12
