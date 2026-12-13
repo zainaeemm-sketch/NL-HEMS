@@ -10,7 +10,7 @@ The central idea is an explicit, inspectable policy **α(z)**. It maps cues in t
 
 ## Paper
 
-> Z. Naeem, G. Cirrincione, M. Di Silvestre, R. Musca, E. Riva Sanseverino, G. Sciumè, G. Zizzo, P. Zhang.
+> Z. Naeem, G. Cirrincione, R. Musca, E. Riva Sanseverino, G. Sciumè, G. Zizzo, P. Zhang.
 > *Linguistically Risk-Aware Home Energy Management: A Conversational Stochastic Framework with PV and Battery Coordination.*
 > Manuscript submitted to *Applied Energy* (2026). The full citation will be added on publication.
 
@@ -63,6 +63,7 @@ NL-HEMS/
 ├── .devcontainer/            # GitHub Codespaces / dev-container setup (Python 3.11)
 ├── data/
 │   └── samples/benchmark_samples.jsonl   # small example commands
+├── experiments/              # scripts and run records of the revised paper (E1-E6, see experiments/README.md)
 ├── paper_figures/            # figures from an earlier version of the study (Feb 2026)
 └── src/
     ├── parsers.py            # rule-based, simulated-LLM, LLM and direct parsers
@@ -117,11 +118,28 @@ Reboot the app after changing secrets.
 
 ## Reproducing the paper results
 
-- **Tables 8–9:** page *8. Reviewer Study*. **Table 10:** page *10. Benefit Study*. **Tables 11–12 and Fig. 5:** page *3. Linguistic Benchmark*. Use the settings stated in the corresponding table notes of the paper (scenario count, seed, active window, time limit, stress-context parameters).
-- Pages 3, 8 and 10 export their results as CSV together with the run settings. For pages 8 and 10 this includes the solver status, incumbent objective, best bound and residual gap of every solve.
-- **CP-SAT runs with a time limit and 4 parallel workers**, so incumbents can differ slightly between runs and machines. The paper's claims rest on solver bounds and on out-of-sample evaluation of committed schedules, not on single incumbent values.
-- **Objectives are in the solver's internal scaled units**, not euros. Compare them only at a fixed scenario count.
+The results of the revised manuscript (second revision, December 2026) are produced by the
+scripts in [`experiments/`](experiments/README.md), one per experiment:
+
+| Paper | Script |
+|---|---|
+| Table 9, Fig. 5 (point forecast vs scenarios, time series) | `python -m experiments.e1_point_vs_stochastic 180 main` |
+| Table 10 (violation budgets, penalty-only controller) | `python -m experiments.e2_budgets <wscale> <N_s> 180 <tag>` |
+| Table 12, Fig. 6 (five representative days) | `python -m experiments.e3_multiday 120 D0 D1 D2 D3 D4` |
+| Table 11 (alpha(z) vs coarse rules) | `python -m experiments.e4_policy_comparison` |
+| Table 13 (re-planning every 4 h) | `python -m experiments.e5_replanning 12` |
+| Table 16 (medical flag and window safety) | `python -m experiments.e6_parser_safety` |
+| All intervals and tests | `python -m experiments.paper_statistics` |
+
+`bash experiments/run_queue.sh` runs them all in order (about 2.5 h on two cores). Every script
+writes a JSON run record to `experiments/results/` with the code revision, solver version,
+seeds, settings, solver statuses, incumbents and bounds, schedules and per-scenario outcomes.
+`experiments/MANIFEST.sha256` lists checksums of the source files and records.
+
+- **CP-SAT runs with a time limit and 4 parallel workers**, so incumbents can differ slightly between runs and machines. The paper's claims rest on solver bounds and on out-of-sample evaluation of committed schedules, which is exactly reproducible for a stored schedule.
+- **Objectives are in the solver's internal scaled units**, not euros; compare them only at a fixed scenario count. Energy costs in euros are reported separately for every schedule.
 - All optimization results in the paper use the **deterministic (rule-based) parser**. The real-LLM benchmark column is indicative, because the model served behind a gateway alias cannot be verified by a reader.
+- The app pages *8. Reviewer Study* and *10. Benefit Study* reproduce the earlier versions of these experiments interactively.
 
 ---
 
@@ -141,7 +159,9 @@ The case study is a simulation with a representative Milan-inspired operating co
 - α(z) is a transparent design policy. Its coefficients have not been calibrated with occupants.
 - With N_s scenarios, at most ⌊N_s·0.30⌋ + 1 distinct violation budgets are reachable, so close chance levels can define the same optimization program.
 - α = 0 enforces the comfort bound in every **sampled** scenario of the discretized model over the active window. It is not a guarantee for a real dwelling.
-- Full-scenario recourse is an offline information assumption; the tool is not a causal receding-horizon controller.
+- The battery must end the day with at least its initial state of charge (5 kWh) in every scenario, so the one-day schedule cannot spend stored energy for free.
+- Full-scenario recourse is an offline information assumption. A rolling re-planning wrapper (every 4 h from measured states) is evaluated in simulation (`experiments/e5_replanning.py`), not in a real home.
+- The LLM medical flag is combined with the rule-based detection (either one sets it), and every enforced comfort window is read back to the occupant for confirmation before the first schedule.
 - The thermal parameters are nominal, and the language benchmark is small and author-annotated.
 
 ---

@@ -16,6 +16,7 @@ Streamlit dashboard exposing each component of the framework:
 from __future__ import annotations
 import time
 import json
+import re
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -273,6 +274,11 @@ def tab_single():
 
     utterance = st.text_input("Utterance",
         value="Guests coming over tonight, keep it warm but watch the bill.")
+    confirmed_window = st.text_input(
+        "Confirmed comfort window (hours, e.g. 19-23)", value="",
+        help="Revision 2: before a schedule is committed, the comfort window "
+             "is read back to the occupant. Enter the confirmed (or "
+             "corrected) hours here and run again.")
 
     if st.button("Run pipeline", type="primary"):
         ctx = _real_context(horizon, peak_kwp)
@@ -337,7 +343,26 @@ def tab_single():
                           and intent_dict.get("window_start") is None)
             _self = int(intent_dict.get("clarification_needed", 0)) == 1
 
-            if gate_on and (_vague or _conflict or _underspec or _self):
+            # ---- window read-back (revision 2) -------------------------
+            # Every comfort window that will be enforced is read back to the
+            # occupant before the first schedule is committed. Confirmed
+            # hours replace the parsed ones; without them the gate asks.
+            _cw = re.match(r"^\s*(\d{1,2})\s*[-:to ]+\s*(\d{1,2})\s*$",
+                           confirmed_window or "")
+            if _cw and 0 <= int(_cw.group(1)) < int(_cw.group(2)) <= 24:
+                intent_dict["window_start"] = int(_cw.group(1))
+                intent_dict["window_end"] = int(_cw.group(2))
+                _confirmed = True
+            else:
+                _confirmed = False
+            _win_active = (intent_dict.get("guest_flag") == 1
+                           or intent_dict.get("medical_context") == 1
+                           or intent_dict.get("window_start") is not None)
+            _unconfirmed = (_win_active and not _confirmed
+                            and not (_vague or _conflict or _underspec or _self))
+
+            if gate_on and (_vague or _conflict or _underspec or _self
+                            or _unconfirmed):
                 _fired = []
                 if _vague:
                     _fired.append("vague (temporal hedge, no resolvable hour)")
@@ -347,7 +372,18 @@ def tab_single():
                     _fired.append("underspec (window required by the context)")
                 if _self and not (_vague or _conflict or _underspec):
                     _fired.append("parser-reported clarification_needed")
-                if _vague:
+                if _unconfirmed:
+                    _fired.append("window read-back (hours not yet confirmed)")
+                if _unconfirmed:
+                    _ws_rb = int(intent_dict.get("window_start") or 19)
+                    _we_rb = int(intent_dict.get("window_end") or 23)
+                    _q = ("I will keep at least "
+                          + format(float(theta.get("T_min", 0.0)), ".1f")
+                          + " C from " + str(_ws_rb) + ":00 to " + str(_we_rb)
+                          + ":00. Is that right? Enter the hours in "
+                          "'Confirmed comfort window' (or correct them) and "
+                          "run again.")
+                elif _vague:
                     _q = ("Which hours would you like kept comfortable "
                           "(for example 19:00 to 23:00)?")
                 elif _conflict:
