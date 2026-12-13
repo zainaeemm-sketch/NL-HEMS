@@ -394,6 +394,16 @@ class LLMParser:
             clean = {k: v for k, v in data.items()
                      if k in Intent.__annotations__ and v is not None}
             intent = Intent(parser_name=self.name, **clean)
+            # Safety fail-safe (revision 2): the medical flag can be raised by
+            # the deterministic lexicon but never cleared by the language
+            # model. If the rule-based parser detects a medical context, the
+            # flag stays on, which forces alpha = 0 downstream.
+            rules = self.simulated.parse(utterance)
+            if int(getattr(rules, "medical_context", 0)) == 1:
+                intent.medical_context = 1
+                intent.comfort_priority = max(
+                    float(getattr(intent, "comfort_priority", 0.0) or 0.0),
+                    float(getattr(rules, "comfort_priority", 0.9)))
             return intent
         except Exception as e:
             self._last_error = f"call: {type(e).__name__}: {e}"

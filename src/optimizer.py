@@ -17,6 +17,7 @@ All variables are integers in scaled units:
 Returns a dict with the schedule and per-scenario trajectories.
 """
 from __future__ import annotations
+import math
 import numpy as np
 from typing import Dict, Any, List
 from ortools.sat.python import cp_model
@@ -44,6 +45,14 @@ DEFAULT_PARAMS: Dict[str, Any] = {
     "SoC_min_frac": 0.10,
     "SoC_max_frac": 0.95,
     "SoC_init_frac": 0.50,
+    # End-of-day condition (revision 2): every scenario must end the day
+    # with at least this state of charge. None -> equal to SoC_init_frac,
+    # so the battery cannot be drained to its minimum for free.
+    "SoC_terminal_min_frac": None,
+    "enforce_terminal_soc": True,
+    # HVAC state just before the horizon, y(-1); the first-hour switching
+    # indicator is measured against it (paper: y(-1) = y_init).
+    "y_init": 0,
     "T_in_init": 21.0,
     "T_m_init":  21.0,
     "p_sell_fraction": 0.45,
@@ -100,6 +109,9 @@ def solve_stochastic(theta: dict,
     ubat  = [model.NewBoolVar(f"ubat_{t}")  for t in range(H)]
     sw    = [model.NewIntVar(0, 1, f"sw_{t}") for t in range(H)]
 
+    y_init = int(p.get("y_init", 0))
+    model.Add(sw[0] >= y[0] - y_init)
+    model.Add(sw[0] >= y_init - y[0])
     for t in range(1, H):
         model.Add(sw[t] >= y[t]   - y[t-1])
         model.Add(sw[t] >= y[t-1] - y[t])
@@ -146,13 +158,19 @@ def solve_stochastic(theta: dict,
     SoC_min_int = int(p["SoC_min_frac"] * p["E_bat"] * SC_E)
     SoC_max_int = int(p["SoC_max_frac"] * p["E_bat"] * SC_E)
     SoC_init_int = int(p["SoC_init_frac"] * p["E_bat"] * SC_E)
+    _term_frac = p.get("SoC_terminal_min_frac")
+    if _term_frac is None:
+        _term_frac = p["SoC_init_frac"]
+    SoC_term_int = int(round(float(_term_frac) * p["E_bat"] * SC_E))
     P_bat_int   = int(p["P_bat"] * SC_P)
     P_max_grid  = int(20 * SC_P)
     P_HVAC_int  = int(p["P_HVAC_elec"] * SC_P)
     SLACK_MAX   = int(35 * SC_T)   # widened to full T range so slacks
                                    # can absorb any deviation without forcing
                                    # infeasibility
-    T_min_int   = int(round(p["T_min"]    * SC_T))
+    # Lower comfort bound rounded UP to 0.01 C (paper: Tmin_eff), so the
+    # enforced bound is never below the bound the occupant asked for.
+    T_min_int   = int(math.ceil(p["T_min"] * SC_T - 1e-9))
     T_tar_int   = int(round(p["T_target"] * SC_T))
 
     for w in range(N):
@@ -165,6 +183,8 @@ def solve_stochastic(theta: dict,
         model.Add(T_in_v[w][0] == int(p["T_in_init"] * SC_T))
         model.Add(T_m_v[w][0]  == int(p["T_m_init"]  * SC_T))
         model.Add(SoC_v[w][0]  == SoC_init_int)
+        if p.get("enforce_terminal_soc", True):
+            model.Add(SoC_v[w][H] >= SoC_term_int)
 
         for t in range(H):
             Pch_v[w][t]  = model.NewIntVar(0, P_bat_int, f"Pch_{w}_{t}")
@@ -334,6 +354,8 @@ def solve_stochastic(theta: dict,
         out["sw"]   = np.array([solver.Value(sw[t])   for t in range(H)])
         out["T_in"] = np.array([[solver.Value(T_in_v[w][t]) / SC_T
                                  for t in range(H+1)] for w in range(N)])
+        out["T_m"]  = np.array([[solver.Value(T_m_v[w][t]) / SC_T
+                                 for t in range(H+1)] for w in range(N)])
         out["SoC"]  = np.array([[solver.Value(SoC_v[w][t]) / SC_E
                                  for t in range(H+1)] for w in range(N)])
         out["Pgrid_pos"] = np.array([[solver.Value(Pgp_v[w][t]) / SC_P
@@ -345,5 +367,14 @@ def solve_stochastic(theta: dict,
         out["Pdis"]      = np.array([[solver.Value(Pdis_v[w][t]) / SC_P
                                       for t in range(H)] for w in range(N)])
         out["z_relax"]   = np.array([solver.Value(z_v[w]) for w in range(N)])
+        # Net energy cost per scenario in EUR (purchase minus feed-in credit),
+        # reported alongside the weighted objective (revision 2).
+        _cost = []
+        for w in range(N):
+            pr = np.asarray(scenarios[w]["price"], dtype=float)[:H]
+            _cost.append(float(np.sum(pr * (out["Pgrid_pos"][w]
+                                - psell * out["Pgrid_neg"][w]) * dt)))
+        out["energy_cost_eur"] = np.array(_cost)
+        out["hvac_on_hours"] = int(np.sum(out["y"]))
 
     return out
